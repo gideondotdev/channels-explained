@@ -22,7 +22,7 @@
     const socket = new WebSocket(
         `ws://${window.location.host}/ws/chat/${roomName}/`
     );
-
+    
     // Get page elements once
     const chatLog = document.getElementById('chat-log');
     const messageInput = document.getElementById('chat-message-input');
@@ -66,7 +66,7 @@
             
             message: messageInput.value
             // message is the JSON key value pair of each and every message submitted.
-            //messageInput.value is the JSON value of message.
+            // messageInput.value is the JSON value of message.
 
         }));
 
