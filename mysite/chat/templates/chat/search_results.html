@@ -1,0 +1,18 @@
+{% for room in users %}
+
+{% if room.username == request.user.username %}
+
+<div class="result-item">
+       <a href="{% url 'private-chat' room.id %}">You</a>
+    </div>
+{% else %}
+    <div class="result-item">
+       <a href="{% url 'private-chat' room.id %}">{{ room.username }}</a>
+    </div>
+{% endif %}
+{% empty %}
+    {% if users %}
+    {% else %}
+        <div class="empty">No results found</div>
+    {% endif %}
+{% endfor %}

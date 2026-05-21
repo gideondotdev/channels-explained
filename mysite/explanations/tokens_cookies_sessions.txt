@@ -1,0 +1,487 @@
+In web development, **tokens**, **cookies**, and **sessions** are all mechanisms used to manage **authentication**, **authorization**, and **user state** across HTTP requests. They are related, but they solve different problems.
+
+---
+
+# 1. Token
+
+A **token** is a piece of data issued by a server that represents identity or permissions.
+
+It is commonly used in:
+
+* API authentication
+* Mobile apps
+* Single Page Applications (SPA)
+* Microservices
+* Stateless authentication systems
+
+The most common type is a **JWT (JSON Web Token)**.
+
+---
+
+## How a Token Works
+
+### Flow
+
+1. User logs in
+2. Server verifies credentials
+3. Server generates a token
+4. Client stores the token
+5. Client sends token with every request
+6. Server validates token
+
+---
+
+## Example
+
+### Login Request
+
+```http
+POST /login
+```
+
+### Server Response
+
+```json
+{
+    "access_token": "eyJhbGciOiJIUzI1NiIs..."
+}
+```
+
+### Future Requests
+
+```http
+Authorization: Bearer eyJhbGciOiJIUzI1NiIs...
+```
+
+---
+
+## What a Token Contains
+
+A JWT may contain:
+
+```json
+{
+    "user_id": 5,
+    "username": "gideon",
+    "exp": 1716000000
+}
+```
+
+It is usually:
+
+* encoded
+* signed
+* sometimes encrypted
+
+---
+
+## Use Cases of Tokens
+
+### APIs
+
+Very common in:
+
+* Django REST Framework
+* FastAPI
+* Node.js APIs
+* GraphQL APIs
+
+### Mobile Apps
+
+Cookies are harder on mobile apps, so tokens are preferred.
+
+### React/Vue Frontends
+
+Frontend stores token and attaches it to API requests.
+
+### Microservices
+
+Services authenticate each other using tokens.
+
+---
+
+## Advantages
+
+* Stateless
+* Scalable
+* Good for distributed systems
+* Works across domains easily
+
+---
+
+## Disadvantages
+
+* Harder to revoke immediately
+* Can be dangerous if stolen
+* Requires secure storage
+
+---
+
+# 2. Cookie
+
+A **cookie** is a small piece of data stored in the browser by a website.
+
+The browser automatically sends cookies back to the server on future requests.
+
+---
+
+## How Cookies Work
+
+### Server sends:
+
+```http
+Set-Cookie: sessionid=abc123
+```
+
+### Browser stores it
+
+### Browser later sends:
+
+```http
+Cookie: sessionid=abc123
+```
+
+---
+
+## Use Cases of Cookies
+
+### Authentication
+
+Most traditional websites use cookies.
+
+Example:
+
+* Django authentication
+* Admin dashboards
+* Banking websites
+
+### User Preferences
+
+Store:
+
+* theme
+* language
+* layout
+
+### Tracking
+
+Analytics and advertising systems use cookies.
+
+---
+
+## Cookie Types
+
+### Session Cookies
+
+Deleted when browser closes.
+
+### Persistent Cookies
+
+Remain for days/months.
+
+### HttpOnly Cookies
+
+Cannot be accessed by JavaScript.
+Improves security.
+
+### Secure Cookies
+
+Only sent over HTTPS.
+
+---
+
+## Advantages
+
+* Automatic browser handling
+* Works naturally with browsers
+* Secure when configured properly
+
+---
+
+## Disadvantages
+
+* Vulnerable to CSRF if poorly configured
+* Limited size (~4KB)
+* Browser-dependent
+
+---
+
+# 3. Session
+
+A **session** is server-side storage for user-specific data.
+
+The server keeps information about the user between requests.
+
+The browser usually only stores a **session ID** in a cookie.
+
+---
+
+## How Sessions Work
+
+### Step 1 — User logs in
+
+Server creates a session:
+
+```python
+{
+    "user_id": 5,
+    "is_authenticated": True
+}
+```
+
+### Step 2 — Server stores session
+
+Could be stored in:
+
+* database
+* Redis
+* cache
+* memory
+
+### Step 3 — Browser receives session ID
+
+```http
+Set-Cookie: sessionid=xyz789
+```
+
+### Step 4 — Browser sends session ID later
+
+```http
+Cookie: sessionid=xyz789
+```
+
+### Step 5 — Server loads session data
+
+Using the session ID.
+
+---
+
+# Real Django Example
+
+In Django:
+
+After login:
+
+```python
+request.session["user_id"] = user.id
+```
+
+Django stores:
+
+* session data on server
+* session ID in browser cookie
+
+---
+
+# Use Cases of Sessions
+
+### Traditional Web Apps
+
+Perfect for:
+
+* dashboards
+* admin systems
+* ecommerce
+* forums
+
+### Stateful Authentication
+
+When server needs to remember user state.
+
+---
+
+## Advantages
+
+* Very secure
+* Easy logout/invalidation
+* Server controls everything
+
+---
+
+## Disadvantages
+
+* Requires server storage
+* Harder to scale horizontally
+* More memory/database usage
+
+---
+
+# Relationship Between the Three
+
+This is where many beginners get confused.
+
+---
+
+## Cookie + Session Together
+
+Most traditional websites use:
+
+```text
+Browser Cookie → contains Session ID
+Server Session → contains actual user data
+```
+
+The cookie itself usually does NOT contain authentication data directly.
+
+---
+
+## Token Authentication
+
+In token systems:
+
+```text
+Browser/App stores token
+Server verifies token directly
+```
+
+No server-side session storage required.
+
+---
+
+# Comparison Table
+
+| Feature                       | Token     | Cookie    | Session    |
+| ----------------------------- | --------- | --------- | ---------- |
+| Stored Where                  | Client    | Browser   | Server     |
+| Stateless                     | Yes       | Depends   | No         |
+| Automatic Sending             | No        | Yes       | Via Cookie |
+| Good for APIs                 | Excellent | Limited   | Limited    |
+| Good for Traditional Websites | Moderate  | Excellent | Excellent  |
+| Requires Server Storage       | No        | No        | Yes        |
+| Common in Django              | DRF/JWT   | Yes       | Yes        |
+
+---
+
+# Simple Analogy
+
+## Session
+
+Like a hotel receptionist keeping your information in their computer.
+
+You only carry:
+
+```text
+Room Card = Session ID
+```
+
+The hotel has the actual data.
+
+---
+
+## Token
+
+Like an airport boarding pass.
+
+The pass itself contains your information and permissions.
+
+Anyone verifying it can read and validate it.
+
+---
+
+## Cookie
+
+Like an envelope stored in your pocket.
+
+It can carry:
+
+* session ID
+* token
+* preferences
+
+A cookie is just a storage/transmission mechanism.
+
+---
+
+# In Modern Web Development
+
+## Traditional Django Website
+
+Usually:
+
+```text
+Cookies + Sessions
+```
+
+---
+
+## Django REST API + React
+
+Usually:
+
+```text
+JWT Tokens
+```
+
+---
+
+## Large Scale Systems
+
+Often:
+
+```text
+Access Token + Refresh Token
+```
+
+---
+
+# Practical Recommendation
+
+## Use Sessions + Cookies when:
+
+* building traditional Django apps
+* server-rendered apps
+* admin panels
+* simpler authentication systems
+
+---
+
+## Use Tokens when:
+
+* building APIs
+* React/Vue frontend
+* mobile apps
+* distributed systems
+
+---
+
+# Important Security Concepts
+
+## CSRF
+
+Mainly affects cookie/session authentication.
+
+## XSS
+
+Can steal tokens stored in localStorage.
+
+## HttpOnly Cookies
+
+Can protect tokens from JavaScript theft.
+
+---
+
+# Common Stack Examples
+
+## Django Website
+
+```text
+Django Sessions + Cookies
+```
+
+## Django REST Framework
+
+```text
+JWT Tokens
+```
+
+## React + Django API
+
+```text
+Access Token + Refresh Token
+```
+
+## Mobile App Backend
+
+```text
+Bearer Tokens
+```

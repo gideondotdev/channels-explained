@@ -1,0 +1,60 @@
+<script>
+
+    // Get room name
+    const roomName = JSON.parse(
+        document.getElementById('room-name').textContent
+    );
+
+    // Create websocket connection
+    const socket = new WebSocket(
+        `ws://${window.location.host}/ws/chat/${roomName}/`
+    );
+
+    // Get page elements once
+    const chatLog = document.getElementById('chat-log');
+    const messageInput = document.getElementById('chat-message-input');
+    const sendButton = document.getElementById('chat-message-submit');
+
+
+    // Focus typing area automatically
+    messageInput.focus();
+
+
+    // Receive messages from server
+    socket.onmessage = function(event) {
+
+        const data = JSON.parse(event.data);
+
+        chatLog.value += data.message + '\n';
+    };
+
+
+    // Show socket errors
+    socket.onclose = function() {
+
+        console.error('Socket closed unexpectedly');
+    };
+
+
+    // Send message when Enter key is pressed
+    messageInput.onkeyup = function(event) {
+
+        if (event.key === 'Enter') {
+
+            sendButton.click();
+        }
+    };
+
+
+    // Send message to server
+    sendButton.onclick = function() {
+
+        socket.send(JSON.stringify({
+            message: messageInput.value
+        }));
+
+        // Clear input box
+        messageInput.value = '';
+    };
+
+</script>

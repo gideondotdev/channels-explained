@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <header>
+        <a href="{% url 'account_login' %}">Login</a>
+        <a href="{% url 'account_logout' %}">Logout</a>
+    </header>
+    
+    What chat room would you like to enter?<br>
+    <input id="room-name-input" type="text" size="100"><br>
+    <input id="room-name-submit" type="button" value="Enter">
+
+    <script>
+
+    // Get the room input field
+    const roomInput = document.getElementById('room-name-input');
+
+    // Get the submit button
+    const submitButton = document.getElementById('room-name-submit');
+
+
+    // Automatically place cursor inside the input field
+    roomInput.focus();
+
+
+    // Listen for keyboard typing
+    roomInput.onkeyup = function(event) {
+
+        // Check if Enter key was pressed
+        if (event.key === 'Enter') {
+
+            // Automatically click the button
+            submitButton.click();
+        }
+    };
+
+
+    // Listen for button clicks
+    submitButton.onclick = function() {
+
+        // Get the room name typed by the user
+        const roomName = roomInput.value;
+
+        // Redirect user to the room URL
+        window.location.pathname = `/chat/${roomName}/`;
+    };
+
+</script>
+
+</body>
+</html>
